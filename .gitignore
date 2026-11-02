@@ -32,3 +32,6 @@ dist-ssr
 
 docs/
 
+
+# verifier output
+.verify/artifacts/

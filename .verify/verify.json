@@ -1,0 +1,42 @@
+{
+  "name": "designsite",
+  "start": [
+    "npx",
+    "vite",
+    "--port",
+    "{port}",
+    "--strictPort",
+    "--host",
+    "127.0.0.1"
+  ],
+  "cwd": ".",
+  "readyPath": "/",
+  "timeoutSeconds": 120,
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "dom": [
+        {
+          "selector": "h1",
+          "min": 1
+        }
+      ],
+      "consoleClean": true
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "/",
+      "width": 1440,
+      "height": 1000,
+      "name": "desktop"
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "height": 844,
+      "name": "phone"
+    }
+  ]
+}
