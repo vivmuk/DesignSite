@@ -8,10 +8,11 @@ import { ShareLink } from './ShareLink';
 import { interactiveAddons, interactiveCategories } from '../data/interactiveAddons';
 import { interactiveAddonsExtra } from '../data/interactiveAddonsExtra';
 import { interactiveAddonsExtra2 } from '../data/interactiveAddonsExtra2';
+import { interactiveAddonsExtra3 } from '../data/interactiveAddonsExtra3';
 
-/** The Interactive tab grew from 25 to 125 playgrounds; the original 25 keep
- *  their order and the batch of 50 appends after them. */
-const allInteractive = [...interactiveAddons, ...interactiveAddonsExtra, ...interactiveAddonsExtra2];
+/** The Interactive tab grew from 25 to 130 playgrounds; the original 25 keep
+ *  their order and the later batches append after them. */
+const allInteractive = [...interactiveAddons, ...interactiveAddonsExtra, ...interactiveAddonsExtra2, ...interactiveAddonsExtra3];
 
 const INTENSITY_DOTS: Record<VisualAddon['intensity'], number> = { subtle: 1, medium: 2, bold: 3 };
 
@@ -672,7 +673,7 @@ const CONFIG: Record<AddonGroup, GroupConfig> = {
     other: {
       href: '#/interactive',
       label: 'Interactive elements →',
-      blurb: 'Want the visitor to touch something? The 125 playgrounds.',
+      blurb: 'Want the visitor to touch something? The 130 playgrounds.',
     },
   },
   interactive: {
@@ -680,10 +681,10 @@ const CONFIG: Record<AddonGroup, GroupConfig> = {
     list: allInteractive,
     cats: interactiveCategories,
     noun: 'element',
-    kicker: 'Interactive elements · 125 playgrounds',
+    kicker: 'Interactive elements · 130 playgrounds',
     headline: <>Not a picture.<br /><em>A playground.</em></>,
-    lede: 'These are the parts a visitor can grab: generative canvases, pointer physics, 3D depth, type that bends, sound that draws itself. Each one is a single HTML file with no libraries — open it, drag it, then copy the core loop into the page.',
-    stats: [['125', 'playgrounds'], ['5', 'families'], ['0', 'libraries'], ['60', 'fps target']],
+    lede: 'These are the parts a visitor can grab: generative canvases, pointer physics, 3D depth, type that bends, sound that draws itself — plus a new Agentic UX family: proof gates, frame scrubbers, executable contracts and live run boards. Each one is a single HTML file with no libraries — open it, drag it, then copy the core loop into the page.',
+    stats: [['130', 'playgrounds'], ['6', 'families'], ['0', 'libraries'], ['60', 'fps target']],
     howtoTitle: 'HOW TO USE THEM',
     howto: [
       ['Pick the moment', 'Hero, product reveal, success state, gallery. One job per piece.'],
@@ -1096,6 +1097,7 @@ export function AddonsTab({ group = 'visual' }: { group?: AddonGroup }) {
                 <div>
                   <h2>{c.label}</h2>
                   <p>{c.blurb}</p>
+
                 </div>
                 <span className="av-family-count">{String(items.length).padStart(2, '0')}</span>
               </header>

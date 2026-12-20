@@ -23,6 +23,36 @@
         }
       ],
       "consoleClean": true
+    },
+    {
+      "path": "/#/interactive?cat=agentic",
+      "status": 200,
+      "dom": [
+        {
+          "selector": ".av-card",
+          "min": 5
+        },
+        {
+          "selector": ".av-cat.on",
+          "min": 1
+        }
+      ],
+      "consoleClean": true
+    },
+    {
+      "path": "/#/interactive/proof-gate",
+      "status": 200,
+      "dom": [
+        {
+          "selector": "h1",
+          "min": 1
+        },
+        {
+          "selector": ".av-demo-frame",
+          "min": 1
+        }
+      ],
+      "consoleClean": true
     }
   ],
   "screenshots": [
@@ -37,6 +67,24 @@
       "width": 390,
       "height": 844,
       "name": "phone"
+    },
+    {
+      "path": "/#/interactive?cat=agentic",
+      "width": 1440,
+      "height": 1000,
+      "name": "agentic-grid"
+    },
+    {
+      "path": "/#/interactive?cat=agentic",
+      "width": 390,
+      "height": 844,
+      "name": "agentic-phone"
+    },
+    {
+      "path": "/#/interactive/proof-gate",
+      "width": 1440,
+      "height": 1000,
+      "name": "agentic-detail"
     }
   ]
 }

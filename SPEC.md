@@ -175,3 +175,28 @@ Each element record carries: `id`, `n`, `name`, `category`, `group: 'interactive
 6. ✅ Responsive on tablet/mobile
 7. ✅ Copy color functionality works
 8. ✅ Professional, distinctive dashboard aesthetic
+
+
+## Agentic UX Family (Interactive 126–130)
+
+A sixth Interactive family for agent-facing UI patterns found in the 2026 design and
+video tooling repos. Five self-contained demos live under `public/interactive/` and
+are registered in `src/data/interactiveAddonsExtra3.ts`:
+
+- **Motion Personality Lab** — Playful / Premium / Corporate / Energetic presets update
+  duration, cubic-bezier easing and overshoot, replay a three-layer canvas demo, and
+  redraw the timeline bars and easing graph.
+- **Frame Scrubber** — a deterministic 144-frame, 24fps canvas composition with a
+  scrubbable playhead, exact frame/timecode readout and scene markers.
+- **Proof Gate** — five real DOM checks (contrast, 44px target, overflow,
+  reduced-motion branch, accessible name) gate the Ship button; two fault-injection
+  toggles make it lock again.
+- **Contract Tabs** — five executable artifacts with WAS/NOW copy, a dark code viewer,
+  line numbers, copy control and keyboard tab navigation.
+- **Live Storyboard** — a simulated video run with five stages, four scene cards,
+  spend/budget readout, revision count, live log and an approval gate that pauses the
+  run before edit and render.
+
+Acceptance criteria: all five load at 960×800 without overflow or console errors,
+work on phone widths, expose keyboard controls, and have a static path under
+`prefers-reduced-motion`.

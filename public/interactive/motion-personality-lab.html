@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Personality Lab</title>
+<style>
+  :root{
+    --ink:#08080b; --panel:#101014; --panel-2:#0d0d11;
+    --paper:#f2ede2; --muted:rgba(242,237,226,.58);
+    --accent:#ff5a2a; --acid:#c9ff45;
+    --line:rgba(242,237,226,.14); --line-soft:rgba(242,237,226,.07);
+    --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--ink);color:var(--paper);font-family:var(--sans)}
+  body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  button{font:inherit}
+  .wrap{max-width:1180px;min-height:100vh;margin:0 auto;padding:clamp(20px,3.6vw,42px);display:flex;flex-direction:column;gap:18px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--acid);margin:0 0 14px;display:flex;align-items:flex-start;gap:9px}
+  .kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin-top:.45em;flex:0 0 auto}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5.6vw,68px);line-height:.9;letter-spacing:-.035em;margin:0 0 12px}
+  h1 em{font-style:italic;color:var(--accent)}
+  .sub{margin:0;max-width:50ch;font-size:14px;line-height:1.55;color:var(--muted)}
+  .live{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--paper);display:flex;align-items:center;gap:8px;white-space:nowrap;padding-top:4px}
+  .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acid);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+  .console{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:18px;flex:1;min-height:0}
+  .stage{position:relative;border:1px solid var(--line);background:var(--panel-2);min-height:360px;overflow:hidden}
+  #stage{width:100%;height:100%;display:block}
+  .stage-legend{position:absolute;left:16px;bottom:14px;display:flex;gap:16px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+  .stage-legend span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px}
+  .leg-p{color:var(--paper)} .leg-s{color:var(--accent)} .leg-a{color:var(--acid)}
+  .side{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--panel);min-width:0}
+  .arch-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+  .arch-btn{appearance:none;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:var(--muted);padding:14px 8px;min-height:46px;font-size:13px;font-weight:500;cursor:pointer;transition:background .22s,color .22s}
+  .arch-btn:nth-child(2n){border-right:0}
+  .arch-btn:nth-child(n+3){border-bottom:0}
+  .arch-btn:hover{color:var(--paper)}
+  .arch-btn[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+  .readout{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+  .readout div{padding:14px 16px;min-width:0}
+  .readout div:nth-child(2n){border-left:1px solid var(--line)}
+  .readout div:nth-child(3){border-left:0;border-top:1px solid var(--line);grid-column:1/-1}
+  .readout span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  .readout b{display:block;font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.35;color:var(--paper);overflow-wrap:anywhere}
+  .timeline{position:relative;padding:16px 16px 6px;border-bottom:1px solid var(--line)}
+  .tl-row{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:10px;height:22px}
+  .tl-row .lbl{font-family:var(--mono);font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .tl-track{position:relative;height:8px;background:rgba(242,237,226,.06)}
+  .tl-bar{position:absolute;top:0;left:0;height:100%;width:0;transition:width .35s cubic-bezier(.16,1,.3,1),left .35s cubic-bezier(.16,1,.3,1)}
+  .tl-primary .tl-bar{background:var(--paper)}
+  .tl-secondary .tl-bar{background:var(--accent)}
+  .tl-ambient .tl-bar{background:rgba(201,255,69,.55)}
+  .playhead{position:absolute;top:10px;bottom:0;left:110px;width:1px;background:var(--acid);opacity:.85;pointer-events:none}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin-top:auto}
+  .replay{appearance:none;border:1px solid var(--paper);background:transparent;color:var(--paper);min-height:44px;padding:10px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:background .2s,color .2s}
+  .replay:hover{background:var(--paper);color:var(--ink)}
+  #curve{width:150px;height:104px;flex:0 0 auto}
+  .note{font-family:var(--mono);font-size:8.5px;line-height:1.55;letter-spacing:.03em;color:var(--muted);padding:0 16px 14px;margin:0}
+  @media (max-width:820px){
+    .console{grid-template-columns:1fr}
+    .stage{min-height:300px;height:min(46vh,360px)}
+    .side{min-height:auto}
+    header{flex-direction:column;gap:12px}
+    .live{padding-top:0}
+  }
+  @media (max-width:430px){
+    .wrap{padding:16px}
+    h1{font-size:36px}
+    .readout div{padding:12px}
+    .replay{padding:10px 12px;font-size:12px}
+    #curve{width:120px;height:90px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">Motion personality / live instrument</p>
+      <h1>Taste, with <em>a timeline.</em></h1>
+      <p class="sub">Four archetypes, one three-layer demo. Change the personality and watch duration, easing and overshoot move together — the invisible decisions made visible.</p>
+    </div>
+    <span class="live" id="liveLabel">Playing</span>
+  </header>
+
+  <main class="console">
+    <section class="stage" aria-label="Motion demo">
+      <canvas id="stage" aria-label="Animated card moving through the selected motion archetype"></canvas>
+      <div class="stage-legend" aria-hidden="true">
+        <span class="leg-p">Primary</span>
+        <span class="leg-s">Secondary</span>
+        <span class="leg-a">Ambient</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="arch-tabs" id="archTabs" role="group" aria-label="Motion personality"></div>
+      <div class="readout">
+        <div><span>Duration</span><b id="roDuration">480 ms</b></div>
+        <div><span>Overshoot</span><b id="roOvershoot">0%</b></div>
+        <div><span>Easing</span><b id="roEasing">cubic-bezier(.4,0,.2,1)</b></div>
+      </div>
+      <div class="timeline" id="timeline" aria-hidden="true">
+        <div class="tl-row tl-primary"><span class="lbl">Primary</span><div class="tl-track"><div class="tl-bar"></div></div></div>
+        <div class="tl-row tl-secondary"><span class="lbl">Secondary</span><div class="tl-track"><div class="tl-bar"></div></div></div>
+        <div class="tl-row tl-ambient"><span class="lbl">Ambient</span><div class="tl-track"><div class="tl-bar"></div></div></div>
+        <div class="playhead" id="playhead"></div>
+      </div>
+      <div class="foot">
+        <button class="replay" id="replay" type="button">Replay motion</button>
+        <canvas id="curve" aria-label="Easing curve for the selected archetype"></canvas>
+      </div>
+      <p class="note">Values follow LottieFiles/motion-design-skill: three pillars, four personalities, duration, easing and overshoot tables.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const stage = $('#stage'), ctx = stage.getContext('2d');
+  const curveCanvas = $('#curve'), cctx = curveCanvas.getContext('2d');
+  const tabs = $('#archTabs'), playhead = $('#playhead'), timeline = $('#timeline');
+  const roDuration = $('#roDuration'), roEasing = $('#roEasing'), roOvershoot = $('#roOvershoot');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const liveLabel = $('#liveLabel');
+  let w = 0, h = 0, dpr = 1, cw = 0, ch = 0, cdpr = 1;
+  let current = 1, playing = false, start = 0, raf = 0;
+
+  const archs = [
+    { name: 'Playful', duration: 230, curve: [0.34, 1.56, 0.64, 1], easing: 'ease-out-back', overshoot: '15%' },
+    { name: 'Premium', duration: 480, curve: [0.4, 0, 0.2, 1], easing: 'cubic-bezier(.4,0,.2,1)', overshoot: '0%' },
+    { name: 'Corporate', duration: 300, curve: [0.2, 0, 0, 1], easing: 'cubic-bezier(.2,0,0,1)', overshoot: '0–3%' },
+    { name: 'Energetic', duration: 180, curve: [0.22, 1.38, 0.36, 1], easing: 'ease-out-expo + overshoot', overshoot: '20%' }
+  ];
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function makeBezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = t => ((ax * t + bx) * t + cx) * t;
+    const sy = t => ((ay * t + by) * t + cy) * t;
+    const dx = t => (3 * ax * t + 2 * bx) * t + cx;
+    return x => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 9; i++) {
+        const d = sx(t) - x;
+        if (Math.abs(d) < 1e-5) break;
+        const dd = dx(t);
+        if (Math.abs(dd) < 1e-6) break;
+        t -= d / dd;
+      }
+      return sy(clamp(t, 0, 1));
+    };
+  }
+  const eased = archs.map(a => makeBezier(...a.curve));
+
+  function resize() {
+    let r = stage.getBoundingClientRect();
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    w = Math.max(1, r.width); h = Math.max(1, r.height);
+    stage.width = Math.round(w * dpr); stage.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    r = curveCanvas.getBoundingClientRect();
+    cdpr = Math.min(devicePixelRatio || 1, 2);
+    cw = Math.max(1, r.width); ch = Math.max(1, r.height);
+    curveCanvas.width = Math.round(cw * cdpr); curveCanvas.height = Math.round(ch * cdpr);
+    cctx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
+  }
+
+  function rr(c, x, y, ww, hh, r) {
+    const rad = Math.min(r, ww / 2, hh / 2);
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + ww, y, x + ww, y + hh, rad);
+    c.arcTo(x + ww, y + hh, x, y + hh, rad);
+    c.arcTo(x, y + hh, x, y, rad);
+    c.arcTo(x, y, x + ww, y, rad);
+    c.closePath();
+  }
+
+  function drawCurve(progress) {
+    const ease = eased[current];
+    cctx.clearRect(0, 0, cw, ch);
+    const left = 12, right = cw - 8, top = 8, bottom = ch - 12;
+    const yMin = -0.13, yMax = 1.34;
+    const my = v => bottom - ((v - yMin) / (yMax - yMin)) * (bottom - top);
+    const mx = x => left + x * (right - left);
+    cctx.lineWidth = 1;
+    cctx.strokeStyle = 'rgba(242,237,226,.10)';
+    cctx.beginPath();
+    cctx.moveTo(left, my(0)); cctx.lineTo(right, my(0));
+    cctx.moveTo(left, my(1)); cctx.lineTo(right, my(1));
+    cctx.stroke();
+    cctx.font = '7px ui-monospace,monospace';
+    cctx.fillStyle = 'rgba(242,237,226,.4)';
+    cctx.textAlign = 'left'; cctx.textBaseline = 'middle';
+    cctx.fillText('1', left, my(1) - 7);
+    cctx.fillText('0', left, my(0) + 8);
+    cctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const x = i / 80, y = ease(x);
+      if (i === 0) cctx.moveTo(mx(x), my(y)); else cctx.lineTo(mx(x), my(y));
+    }
+    cctx.strokeStyle = '#ff5a2a'; cctx.lineWidth = 1.6; cctx.stroke();
+    const p = clamp(progress, 0, 1);
+    cctx.beginPath(); cctx.arc(mx(p), my(ease(p)), 3, 0, Math.PI * 2);
+    cctx.fillStyle = '#c9ff45'; cctx.fill();
+  }
+
+  function draw(now, elapsed, a) {
+    const ease = eased[current];
+    const dur = a.duration;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d0d11'; ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(242,237,226,.045)'; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 42) { ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 42) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); ctx.stroke(); }
+
+    const x0 = w * .14, y0 = h * .72, cpx = w * .35, cpy = h * .26, x1 = w * .55, y1 = h * .48;
+    const amb = (Math.sin(now / 650) + 1) / 2;
+    const glow = ctx.createRadialGradient(x1, y1, 4, x1, y1, Math.min(w, h) * .58);
+    glow.addColorStop(0, `rgba(201,255,69,${0.09 + amb * 0.06})`);
+    glow.addColorStop(.45, 'rgba(201,255,69,.025)');
+    glow.addColorStop(1, 'rgba(201,255,69,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+
+    const ringP = (now / 2600) % 1;
+    ctx.beginPath(); ctx.arc(x1, y1, 44 + ringP * 70, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(201,255,69,${0.14 * (1 - ringP)})`; ctx.lineWidth = 1; ctx.stroke();
+
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cpx, cpy, x1, y1);
+    ctx.strokeStyle = 'rgba(242,237,226,.16)'; ctx.lineWidth = 1; ctx.setLineDash([2, 6]); ctx.stroke(); ctx.setLineDash([]);
+
+    ctx.strokeStyle = 'rgba(242,237,226,.22)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x1 - 12, y1); ctx.lineTo(x1 + 12, y1);
+    ctx.moveTo(x1, y1 - 12); ctx.lineTo(x1, y1 + 12); ctx.stroke();
+
+    const pos = p => {
+      const q = (1 - p) * (1 - p) * x0 + 2 * (1 - p) * p * cpx + p * p * x1;
+      const r = (1 - p) * (1 - p) * y0 + 2 * (1 - p) * p * cpy + p * p * y1;
+      return { x: q, y: r };
+    };
+
+    const local = clamp(elapsed / dur, 0, 1);
+    const e = ease(local);
+    const baseW = Math.min(w * .43, 204), baseH = 78;
+
+    const secP = ease(clamp(Math.max(0, elapsed - 50) / dur, 0, 1));
+    const sp = pos(secP), sc = .7 + .3 * secP;
+    ctx.save(); ctx.globalAlpha = .78;
+    rr(ctx, sp.x - baseW * sc / 2 + 9, sp.y - baseH * sc / 2 + 12, baseW * sc, baseH * sc, 9);
+    ctx.fillStyle = 'rgba(255,90,42,.14)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,90,42,.75)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.restore();
+
+    for (let i = 7; i >= 1; i--) {
+      const gp = ease(clamp(Math.max(0, elapsed - i * 18) / dur, 0, 1));
+      const p = pos(gp), s = .7 + .3 * gp;
+      ctx.save(); ctx.globalAlpha = .06 * (1 - i / 8);
+      rr(ctx, p.x - baseW * s / 2, p.y - baseH * s / 2, baseW * s, baseH * s, 9);
+      ctx.fillStyle = '#f2ede2'; ctx.fill(); ctx.restore();
+    }
+
+    const pp = pos(e), ps = .72 + .28 * e;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 13;
+    rr(ctx, pp.x - baseW * ps / 2, pp.y - baseH * ps / 2, baseW * ps, baseH * ps, 9);
+    ctx.fillStyle = '#f2ede2'; ctx.fill();
+    ctx.restore();
+
+    const ow = baseW * ps, oh = baseH * ps, ox = pp.x - ow / 2, oy = pp.y - oh / 2;
+    ctx.beginPath(); ctx.arc(ox + 22, oy + 22, 5, 0, Math.PI * 2); ctx.fillStyle = '#ff5a2a'; ctx.fill();
+    ctx.font = `italic ${Math.round(42 * ps)}px Georgia, serif`;
+    ctx.fillStyle = '#08080b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('make', pp.x + 6, pp.y + 7);
+    ctx.font = '500 7px ui-monospace,monospace';
+    ctx.fillStyle = 'rgba(8,8,11,.55)'; ctx.textAlign = 'right';
+    ctx.fillText('PRIMARY', ox + ow - 14, oy + 17);
+
+    ctx.strokeStyle = 'rgba(242,237,226,.22)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(14, 14); ctx.lineTo(28, 14); ctx.moveTo(14, 14); ctx.lineTo(14, 28);
+    ctx.moveTo(w - 14, h - 14); ctx.lineTo(w - 28, h - 14); ctx.moveTo(w - 14, h - 14); ctx.lineTo(w - 14, h - 28);
+    ctx.stroke();
+
+    const total = dur + 180;
+    const p = clamp(elapsed / total, 0, 1);
+    const startX = 110;
+    playhead.style.left = `${startX + (Math.max(startX, timeline.clientWidth - 16) - startX) * p}px`;
+    drawCurve(local);
+  }
+
+  function updateBars(a) {
+    const total = a.duration + 180;
+    const pb = timeline.querySelector('.tl-primary .tl-bar');
+    const sb = timeline.querySelector('.tl-secondary .tl-bar');
+    const ab = timeline.querySelector('.tl-ambient .tl-bar');
+    pb.style.width = `${a.duration / total * 100}%`;
+    sb.style.left = `${55 / total * 100}%`;
+    sb.style.width = `${a.duration / total * 100}%`;
+    ab.style.width = '100%';
+  }
+
+  function loop(now) {
+    const a = archs[current];
+    const total = a.duration + 180;
+    let elapsed = a.duration;
+    if (playing) {
+      elapsed = Math.min(now - start, total);
+      if (elapsed >= total) { playing = false; liveLabel.textContent = 'Ready'; }
+    }
+    draw(now, elapsed, a);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function play() {
+    const a = archs[current];
+    if (reduced.matches) {
+      playing = false;
+      liveLabel.textContent = 'Still';
+      draw(performance.now(), a.duration, a);
+      return;
+    }
+    start = performance.now();
+    playing = true;
+    liveLabel.textContent = 'Playing';
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function setArch(index) {
+    current = index;
+    const a = archs[current];
+    [...tabs.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === current)));
+    roDuration.textContent = `${a.duration} ms`;
+    roEasing.textContent = a.easing;
+    roOvershoot.textContent = a.overshoot;
+    updateBars(a);
+    play();
+  }
+
+  tabs.innerHTML = archs.map((a, i) => `<button class="arch-btn" type="button" aria-pressed="${i === current}" data-i="${i}">${a.name}</button>`).join('');
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('.arch-btn');
+    if (b) setArch(+b.dataset.i);
+  });
+  $('#replay').addEventListener('click', play);
+
+  resize();
+  updateBars(archs[current]);
+  draw(performance.now(), archs[current].duration, archs[current]);
+  if (!reduced.matches) play();
+  new ResizeObserver(() => { resize(); draw(performance.now(), playing ? Math.min(performance.now() - start, archs[current].duration + 180) : archs[current].duration, archs[current]); }).observe(stage);
+  document.fonts && document.fonts.ready.then(() => draw(performance.now(), archs[current].duration, archs[current]));
+  reduced.addEventListener && reduced.addEventListener('change', () => { if (reduced.matches) { playing = false; draw(performance.now(), archs[current].duration, archs[current]); } else play(); });
+})();
+</script>
+</body>
+</html>

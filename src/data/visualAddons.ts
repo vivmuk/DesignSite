@@ -8,7 +8,7 @@
 
 export type AddonCategory =
   | 'atmosphere' | 'surface' | 'motion' | 'type' | 'interaction'
-  | 'generative' | 'pointer' | 'spatial' | 'typefx' | 'play';
+  | 'generative' | 'pointer' | 'spatial' | 'typefx' | 'play' | 'agentic';
 
 export type AddonGroup = 'visual' | 'interactive';
 

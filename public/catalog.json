@@ -1817,7 +1817,7 @@
     {
       "id": "interactive",
       "name": "Interactive",
-      "count": 125,
+      "count": 130,
       "items": [
         {
           "id": "voronoi-mosaic",
@@ -2793,6 +2793,46 @@
           "tagline": "A playable pad built on oscillators, no samples.",
           "url": "https://designviv.up.railway.app/#/interactive/web-audio-synth",
           "demo": "https://designviv.up.railway.app/interactive/web-audio-synth.html"
+        },
+        {
+          "id": "motion-personality-lab",
+          "name": "Motion Personality Lab",
+          "category": "agentic",
+          "tagline": "Four motion personalities, one live timeline, the taste written down.",
+          "url": "https://designviv.up.railway.app/#/interactive/motion-personality-lab",
+          "demo": "https://designviv.up.railway.app/interactive/motion-personality-lab.html"
+        },
+        {
+          "id": "frame-scrubber",
+          "name": "Frame Scrubber",
+          "category": "agentic",
+          "tagline": "Scrub a coded composition frame by frame — time is just an input.",
+          "url": "https://designviv.up.railway.app/#/interactive/frame-scrubber",
+          "demo": "https://designviv.up.railway.app/interactive/frame-scrubber.html"
+        },
+        {
+          "id": "proof-gate",
+          "name": "Proof Gate",
+          "category": "agentic",
+          "tagline": "A ship button that stays locked until the interface proves itself.",
+          "url": "https://designviv.up.railway.app/#/interactive/proof-gate",
+          "demo": "https://designviv.up.railway.app/interactive/proof-gate.html"
+        },
+        {
+          "id": "contract-tabs",
+          "name": "Contract Tabs",
+          "category": "agentic",
+          "tagline": "Five executable files that replaced the brief, the moodboard and the storyboard.",
+          "url": "https://designviv.up.railway.app/#/interactive/contract-tabs",
+          "demo": "https://designviv.up.railway.app/interactive/contract-tabs.html"
+        },
+        {
+          "id": "live-storyboard",
+          "name": "Live Storyboard",
+          "category": "agentic",
+          "tagline": "A production board that shows the agent working, spending and waiting for approval.",
+          "url": "https://designviv.up.railway.app/#/interactive/live-storyboard",
+          "demo": "https://designviv.up.railway.app/interactive/live-storyboard.html"
         }
       ]
     },
@@ -6845,5 +6885,5 @@
       ]
     }
   ],
-  "total_components": 764
+  "total_components": 769
 }

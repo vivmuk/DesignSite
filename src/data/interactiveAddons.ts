@@ -21,6 +21,7 @@ export const interactiveCategories: {
   { id: 'spatial', label: '3D & Depth', emoji: '🧊', color: '#c084fc', blurb: 'Objects and scenes with real perspective.' },
   { id: 'typefx', label: 'Type & Image', emoji: '🔤', color: '#3ddc84', blurb: 'Particles, glyphs, dither and distortion.' },
   { id: 'play', label: 'Play & Reveal', emoji: '🎛️', color: '#ffd166', blurb: 'Sound, celebration, comparison and lightbox.' },
+  { id: 'agentic', label: 'Agentic UX', emoji: '🧭', color: '#f2ede2', blurb: 'Gates, contracts and run boards for directing agents.' },
 ];
 
 export const interactiveAddons: VisualAddon[] = [

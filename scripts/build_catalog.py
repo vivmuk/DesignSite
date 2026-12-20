@@ -99,7 +99,7 @@ addons = ts_items("src/data/visualAddons.ts", "addons")
 catalog["sections"].append({"id": "addons", "name": "Visual Add-ons", "count": len(addons), "items": addons})
 
 inter = ts_items("src/data/interactiveAddons.ts", "interactive")
-for extra in ("src/data/interactiveAddonsExtra.ts", "src/data/interactiveAddonsExtra2.ts"):
+for extra in ("src/data/interactiveAddonsExtra.ts", "src/data/interactiveAddonsExtra2.ts", "src/data/interactiveAddonsExtra3.ts"):
     have = {i["id"] for i in inter}
     inter += [i for i in ts_items(extra, "interactive") if i["id"] not in have]
 catalog["sections"].append({"id": "interactive", "name": "Interactive", "count": len(inter), "items": inter})

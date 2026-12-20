@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame Scrubber</title>
+<style>
+  :root{
+    --ink:#08080b; --panel:#0f0f13; --paper:#f2ede2; --muted:rgba(242,237,226,.58);
+    --accent:#ff5a2a; --acid:#c9ff45; --line:rgba(242,237,226,.14);
+    --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--ink);color:var(--paper);font-family:var(--sans)}
+  body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  button,input{font:inherit}
+  .wrap{max-width:1180px;min-height:100vh;margin:0 auto;padding:clamp(18px,3.2vw,36px);display:flex;flex-direction:column;gap:14px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--acid);margin:0 0 12px;display:flex;align-items:flex-start;gap:9px}
+  .kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin-top:.45em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.7vw,58px);line-height:.9;letter-spacing:-.035em;margin:0}
+  h1 em{font-style:italic;color:var(--accent)}
+  .sub{margin:10px 0 0;max-width:54ch;font-size:14px;line-height:1.55;color:var(--muted)}
+  .filetag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;padding-bottom:4px;text-align:right;line-height:1.6}
+  .filetag b{color:var(--acid);font-weight:400}
+  .monitor{border:1px solid var(--line);background:var(--panel);height:clamp(240px,44vh,360px);flex:0 0 auto;position:relative;overflow:hidden}
+  #stage{width:100%;height:100%;display:block;cursor:pointer}
+  .monitor-hud{position:absolute;left:16px;top:14px;display:flex;gap:16px;font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+  .monitor-hud b{color:var(--paper);font-weight:400}
+  .monitor-hud .dot{color:var(--accent)}
+  .transport{border:1px solid var(--line);background:var(--panel);padding:14px 18px 12px;display:flex;flex-direction:column;gap:11px}
+  .transport-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .play{appearance:none;border:1px solid var(--paper);background:transparent;color:var(--paper);min-height:44px;padding:0 18px;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:9px;transition:background .2s,color .2s}
+  .play:hover{background:var(--paper);color:var(--ink)}
+  .play .icon{font-size:11px;line-height:1}
+  .frame-read{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--paper);white-space:nowrap}
+  .frame-read b{color:var(--acid);font-weight:400}
+  .time-read{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+  .scrubber{position:relative}
+  input[type="range"]{appearance:none;-webkit-appearance:none;width:100%;height:34px;background:transparent;cursor:ew-resize;margin:0;display:block}
+  input[type="range"]::-webkit-slider-runnable-track{height:6px;background:rgba(242,237,226,.14)}
+  input[type="range"]::-moz-range-track{height:6px;background:rgba(242,237,226,.14)}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:24px;margin-top:-9px;background:var(--acid);border:0;border-radius:0}
+  input[type="range"]::-moz-range-thumb{width:4px;height:24px;background:var(--acid);border:0;border-radius:0}
+  .scenes{display:grid;grid-template-columns:2fr 2fr 2fr;gap:0;font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .scenes span{padding-top:4px;border-left:1px solid var(--line);padding-left:10px}
+  .scenes span:first-child{border-left:0;padding-left:0}
+  .scenes span.on{color:var(--paper)}
+  .scenes span.on::before{content:"● ";color:var(--accent)}
+  .hint{font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--muted);margin:0}
+  @media (max-width:760px){
+    header{flex-direction:column;align-items:flex-start;gap:12px}
+    .filetag{text-align:left}
+    .monitor{height:clamp(220px,38vh,320px)}
+    .transport{padding:14px}
+    .time-read{margin-left:0;width:100%}
+  }
+  @media (max-width:440px){
+    .wrap{padding:16px}
+    h1{font-size:36px}
+    .scenes{font-size:8px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">Frame scrubber / deterministic render</p>
+      <h1>Point at <em>any frame.</em></h1>
+      <p class="sub">A coded composition where every pixel is a function of time. Scrub it, pause on one frame, step through the reveal — then re-render the same frame tomorrow.</p>
+    </div>
+    <div class="filetag"><b>index.html</b><br>24 fps · 144 frames · 6.00 s</div>
+  </header>
+
+  <section class="monitor" aria-label="Frame composition preview">
+    <canvas id="stage" aria-label="Frame-accurate motion composition"></canvas>
+    <div class="monitor-hud" aria-hidden="true">
+      <span>Scene <b id="hudScene">01 / Build</b></span>
+      <span>Frame <b id="hudFrame">000</b></span>
+      <span class="dot">● Deterministic</span>
+    </div>
+  </section>
+
+  <section class="transport" aria-label="Playback controls">
+    <div class="transport-top">
+      <button class="play" id="play" type="button"><span class="icon" id="playIcon">▶</span><span id="playLabel">Play</span></button>
+      <span class="frame-read">F <b id="frameRead">000</b> / 144</span>
+      <span class="time-read" id="timeRead">00:00.000 · 24 fps</span>
+    </div>
+    <div class="scrubber">
+      <input type="range" id="scrub" min="0" max="143" step="1" value="0" aria-label="Scrub frame">
+    </div>
+    <div class="scenes" id="scenes" aria-hidden="true">
+      <span>01 Build · 00:00–00:02</span>
+      <span>02 Reveal · 00:02–00:04</span>
+      <span>03 Ship · 00:04–00:06</span>
+    </div>
+    <p class="hint">Click the canvas or press Space to play / pause. Drag the playhead to hold a frame.</p>
+  </section>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const canvas = $('#stage'), ctx = canvas.getContext('2d');
+  const scrub = $('#scrub'), playBtn = $('#play'), playIcon = $('#playIcon'), playLabel = $('#playLabel');
+  const frameRead = $('#frameRead'), timeRead = $('#timeRead'), hudFrame = $('#hudFrame'), hudScene = $('#hudScene');
+  const sceneEls = [...document.querySelectorAll('#scenes span')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const FPS = 24, TOTAL = 144;
+  let w = 0, h = 0, dpr = 1, frame = 0, playing = false, last = 0, raf = 0;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const easeInOut = t => { t = clamp(t, 0, 1); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    w = Math.max(1, r.width); h = Math.max(1, r.height);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function rr(c, x, y, ww, hh, r) {
+    const rad = Math.min(r, ww / 2, hh / 2);
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + ww, y, x + ww, y + hh, rad);
+    c.arcTo(x + ww, y + hh, x, y + hh, rad);
+    c.arcTo(x, y + hh, x, y, rad);
+    c.arcTo(x, y, x + ww, y, rad);
+    c.closePath();
+  }
+
+  function sceneInfo(f) {
+    const t = f / FPS;
+    if (t < 2) return { n: 0, name: '01 / Build', label: 'BUILD' };
+    if (t < 4) return { n: 1, name: '02 / Reveal', label: 'REVEAL' };
+    return { n: 2, name: '03 / Ship', label: 'SHIP' };
+  }
+
+  function drawFrame(f) {
+    const t = f / FPS;
+    const info = sceneInfo(f);
+    // background
+    ctx.fillStyle = '#0d0d11'; ctx.fillRect(0, 0, w, h);
+
+    // grid
+    ctx.strokeStyle = 'rgba(242,237,226,.05)'; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); ctx.stroke(); }
+
+    // huge frame dial at right
+    const ox = w * .78, oy = h * .5, R = Math.min(w, h) * .25;
+    const slow = t * .35;
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.rotate(slow);
+    ctx.strokeStyle = 'rgba(242,237,226,.16)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(242,237,226,.09)';
+    ctx.beginPath(); ctx.arc(0, 0, R * .72, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2;
+      const on = (Math.floor(f) % 24) === i;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * R * .88, Math.sin(a) * R * .88);
+      ctx.lineTo(Math.cos(a) * (on ? R * 1.12 : R * .98), Math.sin(a) * (on ? R * 1.12 : R * .98));
+      ctx.strokeStyle = on ? '#c9ff45' : 'rgba(242,237,226,.3)';
+      ctx.lineWidth = on ? 2 : 1;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.beginPath(); ctx.arc(ox, oy, R * .36, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,90,42,.12)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,90,42,.55)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#f2ede2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '400 46px Georgia, serif';
+    ctx.fillText('24', ox, oy - 4);
+    ctx.font = '500 9px ui-monospace, monospace';
+    ctx.fillStyle = 'rgba(242,237,226,.55)';
+    ctx.fillText('FPS', ox, oy + 26);
+
+    // card
+    const cardW = Math.min(w * .43, 360), cardH = Math.min(h * .78, 400);
+    const enter = easeOut(t / 1.6);
+    const settle = easeInOut((t - 2) / 2);
+    const exit = easeInOut((t - 4) / 2);
+    let cx = -cardW * .5 + (w * .1 + cardW * .5) * enter;
+    cx += settle * w * .025 + exit * w * .04;
+    const cy = h * .5 - cardH * .5 + 2;
+    const rot = (1 - enter) * -0.08 + settle * -0.025 + exit * 0.01;
+
+    ctx.save();
+    ctx.translate(cx + cardW / 2, cy + cardH / 2);
+    ctx.rotate(rot);
+    ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 22;
+    rr(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 10);
+    ctx.fillStyle = '#f2ede2'; ctx.fill();
+    ctx.restore();
+
+    // avoid clipped shadow for text by working unrotated
+    const tx = cx + cardW / 2, ty = cy + cardH / 2;
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.rotate(rot);
+    ctx.fillStyle = '#ff5a2a';
+    ctx.beginPath(); ctx.arc(-cardW / 2 + 24, -cardH / 2 + 24, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '500 9px ui-monospace, monospace';
+    ctx.fillStyle = 'rgba(8,8,11,.52)';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(`SCENE ${info.n + 1} / ${info.label}`, -cardW / 2 + 40, -cardH / 2 + 25);
+
+    // big headline, line by line
+    const line1 = 'MAKE IT';
+    const line2 = t < 4 ? 'MOVE' : 'SHIP';
+    ctx.fillStyle = '#090909';
+    const t1 = Math.min(cardW * .165, cardH * .22), t2 = Math.min(cardW * .19, cardH * .25);
+    ctx.font = `400 ${Math.round(t1)}px Georgia, serif`;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const yBase = -cardH * .1;
+    ctx.fillText(line1, -cardW / 2 + 22, yBase);
+    ctx.fillStyle = '#ff5a2a';
+    ctx.font = `italic 400 ${Math.round(t2)}px Georgia, serif`;
+    ctx.fillText(line2, -cardW / 2 + 22, yBase + cardH * .27);
+
+    // vertical reveal bar
+    const barP = easeOut((t - 1.2) / 1.6);
+    ctx.fillStyle = 'rgba(8,8,11,.14)';
+    ctx.fillRect(-cardW / 2 + 22, cardH / 2 - 44, cardW - 44, 2);
+    ctx.fillStyle = '#ff5a2a';
+    ctx.fillRect(-cardW / 2 + 22, cardH / 2 - 44, (cardW - 44) * barP, 2);
+
+    ctx.font = '500 9px ui-monospace, monospace';
+    ctx.fillStyle = 'rgba(8,8,11,.5)';
+    ctx.fillText(`FRAME ${String(Math.floor(f)).padStart(3, '0')} / 144`, -cardW / 2 + 22, cardH / 2 - 22);
+    ctx.textAlign = 'right';
+    ctx.fillText('24 FPS', cardW / 2 - 22, cardH / 2 - 22);
+    ctx.restore();
+
+    // bottom progress rail
+    const p = clamp(f / (TOTAL - 1), 0, 1);
+    ctx.fillStyle = 'rgba(242,237,226,.14)';
+    ctx.fillRect(w * .06, h - 26, w * .88, 2);
+    ctx.fillStyle = '#c9ff45';
+    ctx.fillRect(w * .06, h - 26, w * .88 * p, 2);
+
+  }
+
+  function setFrame(f) {
+    frame = clamp(f, 0, TOTAL - 1);
+    const shown = Math.floor(frame);
+    scrub.value = shown;
+    frameRead.textContent = String(shown).padStart(3, '0');
+    hudFrame.textContent = String(shown).padStart(3, '0');
+    const t = shown / FPS;
+    timeRead.textContent = `00:${String(Math.floor(t)).padStart(2, '0')}.${String(Math.round((t % 1) * 1000)).padStart(3, '0')} · 24 fps`;
+    const info = sceneInfo(shown);
+    hudScene.textContent = info.name;
+    sceneEls.forEach((el, i) => el.classList.toggle('on', i === info.n));
+    drawFrame(frame);
+  }
+
+  function setPlaying(v) {
+    playing = v;
+    playIcon.textContent = v ? '❚❚' : '▶';
+    playLabel.textContent = v ? 'Pause' : 'Play';
+    if (v) {
+      last = performance.now();
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+  }
+
+  function tick(now) {
+    const dt = Math.min(.1, (now - last) / 1000);
+    last = now;
+    if (playing) {
+      let next = frame + dt * FPS;
+      if (next >= TOTAL) next = 0;
+      setFrame(next);
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  playBtn.addEventListener('click', () => setPlaying(!playing));
+  canvas.addEventListener('click', () => setPlaying(!playing));
+  scrub.addEventListener('input', () => { setPlaying(false); setFrame(+scrub.value); });
+  addEventListener('keydown', e => {
+    if (e.code === 'Space' && e.target !== scrub) { e.preventDefault(); setPlaying(!playing); }
+  });
+
+  resize();
+  setFrame(reduced.matches ? 72 : 0);
+  if (!reduced.matches) setPlaying(true);
+  new ResizeObserver(() => { resize(); drawFrame(frame); }).observe(canvas);
+  reduced.addEventListener && reduced.addEventListener('change', () => { if (reduced.matches) setPlaying(false); });
+})();
+</script>
+</body>
+</html>

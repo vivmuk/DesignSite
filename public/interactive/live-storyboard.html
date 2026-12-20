@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Storyboard</title>
+<style>
+  :root{
+    --ink:#08080b; --panel:#101014; --paper:#f2ede2; --muted:rgba(242,237,226,.58);
+    --accent:#ff5a2a; --acid:#c9ff45; --line:rgba(242,237,226,.14);
+    --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--ink);color:var(--paper);font-family:var(--sans)}
+  body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  button{font:inherit}
+  .wrap{max-width:1220px;min-height:100vh;margin:0 auto;padding:clamp(18px,3.2vw,38px);display:flex;flex-direction:column;gap:12px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:1px solid var(--line);padding-bottom:14px}
+  .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--acid);margin:0 0 10px;display:flex;align-items:flex-start;gap:9px}
+  .kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin-top:.45em}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,60px);line-height:.9;letter-spacing:-.035em;margin:0}
+  h1 em{font-style:italic;color:var(--accent)}
+  .sub{margin:9px 0 0;max-width:58ch;font-size:13.5px;line-height:1.5;color:var(--muted)}
+  .head-right{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+  .run-meta{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:right;line-height:1.6}
+  .run-meta b{color:var(--paper);font-weight:400}
+  .run-btn{appearance:none;border:1px solid var(--paper);background:transparent;color:var(--paper);min-height:40px;padding:0 16px;font-size:12.5px;font-weight:500;cursor:pointer;transition:background .2s,color .2s,opacity .2s}
+  .run-btn:hover{background:var(--paper);color:var(--ink)}
+  .run-btn:disabled{opacity:1;cursor:default;border-color:rgba(255,90,42,.45);background:rgba(255,90,42,.08);color:var(--accent)}
+  .rail{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);background:var(--panel);position:relative}
+  .step{padding:13px 14px 12px;border-right:1px solid var(--line);position:relative;transition:background .3s}
+  .step:last-child{border-right:0}
+  .step .idx{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .step .dot{width:7px;height:7px;border-radius:50%;background:rgba(242,237,226,.25);transition:background .25s,box-shadow .25s}
+  .step .name{display:block;font-family:var(--serif);font-size:clamp(18px,2vw,26px);line-height:1;letter-spacing:-.01em;color:rgba(242,237,226,.5);transition:color .25s}
+  .step .meta{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .step.active{background:rgba(255,90,42,.08)}
+  .step.active .dot{background:var(--accent);box-shadow:0 0 0 4px rgba(255,90,42,.15);animation:pulse 1.3s ease-in-out infinite}
+  .step.active .name{color:var(--paper)}
+  .step.active .meta{color:var(--accent)}
+  .step.done .dot{background:var(--acid)}
+  .step.done .name{color:var(--paper)}
+  .step.done .meta{color:rgba(201,255,69,.75)}
+  .step.waiting .dot{background:var(--accent);box-shadow:0 0 0 4px rgba(255,90,42,.18)}
+  .step.waiting .name{color:var(--paper)}
+  .step.waiting .meta{color:var(--accent)}
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.82)}50%{opacity:1;transform:scale(1.12)}}
+  .grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(280px,.78fr);gap:14px;flex:1;min-height:0}
+  .panel{border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-width:0;position:relative;overflow:hidden}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+  .panel-head b{color:var(--paper);font-weight:400}
+  .scenes{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;flex:1;min-height:0;grid-auto-rows:minmax(100px,1fr)}
+  .scene{position:relative;border:1px solid rgba(242,237,226,.1);background:#0b0b0e;min-height:100px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;opacity:1;transition:opacity .35s,transform .35s;animation:sceneIn .5s cubic-bezier(.16,1,.3,1) both}
+  @keyframes sceneIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .scene .art{position:absolute;inset:0;opacity:.9;transition:opacity .4s}
+  .scene.s1 .art{background:radial-gradient(70% 90% at 25% 30%,#ff5a2a 0 22%,transparent 23%),linear-gradient(135deg,#211218,#0b0b0e 70%)}
+  .scene.s2 .art{background:linear-gradient(115deg,transparent 0 40%,rgba(242,237,226,.18) 41% 43%,transparent 44%),radial-gradient(80% 80% at 72% 35%,#c9ff45 0 18%,transparent 19%),#0b0b0e}
+  .scene.s3 .art{background:repeating-radial-gradient(circle at 50% 45%,transparent 0 20px,rgba(255,90,42,.4) 21px 22px),radial-gradient(65% 80% at 50% 45%,#ff5a2a 0 13%,transparent 14%),#0b0b0e}
+  .scene.s4 .art{background:conic-gradient(from 210deg at 55% 45%,#0b0b0e,#c9ff45 25%,#0b0b0e 52%,#ff5a2a 75%,#0b0b0e)}
+  .scene .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(8,8,11,.92) 100%)}
+  .scene .cap{position:relative;padding:10px 11px;z-index:1}
+  .scene .n{font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--acid);text-transform:uppercase;display:block;margin-bottom:3px}
+  .scene .t{font-family:var(--serif);font-size:18px;line-height:1;display:block;color:var(--paper)}
+  .scene .p{font-family:var(--mono);font-size:8px;line-height:1.35;color:var(--muted);margin-top:4px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scene.empty .art{opacity:.16;filter:grayscale(1)}
+  .scene.empty .cap{opacity:.4}
+  .scene.empty .n::after{content:" / waiting"}
+  .scene.revised{outline:1px solid var(--accent);outline-offset:-1px}
+  .gate{position:static;margin:0 12px 12px;background:rgba(8,8,11,.96);border:1px solid rgba(255,90,42,.5);padding:13px 14px;display:none;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;z-index:3}
+  .gate.show{display:flex;animation:gateIn .4s cubic-bezier(.16,1,.3,1) both}
+  @keyframes gateIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .gate-copy b{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .gate-copy span{font-size:13px;line-height:1.35;color:var(--paper);display:block}
+  .gate-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .approve{appearance:none;border:1px solid var(--acid);background:var(--acid);color:#08080b;min-height:40px;padding:0 14px;font-size:12px;font-weight:600;cursor:pointer;transition:background .2s}
+  .approve:hover{background:var(--paper);border-color:var(--paper)}
+  .change{appearance:none;border:1px solid rgba(242,237,226,.28);background:transparent;color:var(--paper);min-height:40px;padding:0 12px;font-size:12px;cursor:pointer}
+  .change:hover{border-color:var(--paper)}
+  .wall{padding:4px 0 0}
+  .metric{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:baseline}
+  .metric span{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .metric b{font-family:var(--serif);font-size:26px;font-weight:400;line-height:1;letter-spacing:-.02em}
+  .metric b small{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.04em;margin-left:3px}
+  .metric.hot b{color:var(--acid)}
+  .budget{height:4px;background:rgba(242,237,226,.08);margin:0 14px 13px}
+  .budget i{display:block;height:100%;width:0;background:var(--acid);transition:width .4s cubic-bezier(.16,1,.3,1)}
+  .decision{padding:14px;margin-top:auto;border-top:1px solid var(--line);background:rgba(242,237,226,.025)}
+  .decision .lab{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .decision .big{font-family:var(--serif);font-size:24px;line-height:1.05;margin-bottom:8px}
+  .decision p{margin:0;font-size:12px;line-height:1.45;color:var(--muted)}
+  .log{border:1px solid var(--line);background:var(--panel);padding:8px 14px;min-height:74px;display:flex;flex-direction:column;gap:5px;justify-content:center}
+  .log-head{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .log-head b{color:var(--acid);font-weight:400}
+  .log-line{font-family:var(--mono);font-size:9.5px;line-height:1.4;color:rgba(242,237,226,.72);display:flex;gap:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .log-line time{color:var(--accent);flex:0 0 auto}
+  @media (max-width:860px){
+    header{flex-direction:column;align-items:flex-start;gap:12px}
+    .head-right{align-items:flex-start}
+    .run-meta{text-align:left}
+    .rail{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto}
+    .grid{grid-template-columns:1fr}
+    .scene{min-height:130px}
+  }
+  @media (max-width:440px){
+    .wrap{padding:14px}
+    h1{font-size:34px}
+    .scenes{padding:9px;gap:8px}
+    .scene .t{font-size:15px}
+    .gate{margin:0 8px 8px;padding:11px}
+    .log-line{font-size:8.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">Live storyboard / backlot run</p>
+      <h1>Watch the <em>run.</em></h1>
+      <p class="sub">An agent production board: stages light up, scenes fill in, spend stays visible, and the run stops at a visible approval gate before it renders.</p>
+    </div>
+    <div class="head-right">
+      <div class="run-meta"><b>run 0042</b> · simulated<br>scenes 01–04</div>
+      <button class="run-btn" id="runBtn" type="button">Start run</button>
+    </div>
+  </header>
+
+  <section class="rail" id="rail" aria-label="Production stages">
+    <div class="step" data-stage="research"><div class="idx"><span class="dot"></span>01</div><span class="name">Research</span><span class="meta">brief + references</span></div>
+    <div class="step" data-stage="script"><div class="idx"><span class="dot"></span>02</div><span class="name">Script</span><span class="meta">hook + beats</span></div>
+    <div class="step" data-stage="assets"><div class="idx"><span class="dot"></span>03</div><span class="name">Assets</span><span class="meta">4 scenes · gate</span></div>
+    <div class="step" data-stage="edit"><div class="idx"><span class="dot"></span>04</div><span class="name">Edit</span><span class="meta">cut + sound</span></div>
+    <div class="step" data-stage="render"><div class="idx"><span class="dot"></span>05</div><span class="name">Render</span><span class="meta">mp4 · 24fps</span></div>
+  </section>
+
+  <main class="grid">
+    <section class="panel">
+      <div class="panel-head"><span>Storyboard / <b>scene sheet</b></span><span id="sceneState">0 of 4 ready</span></div>
+      <div class="scenes" id="scenes">
+        <article class="scene empty s1"><div class="art"></div><div class="shade"></div><div class="cap"><span class="n">Scene 01</span><span class="t">Cold open</span><span class="p">prompt · quiet street, first light</span></div></article>
+        <article class="scene empty s2"><div class="art"></div><div class="shade"></div><div class="cap"><span class="n">Scene 02</span><span class="t">The room</span><span class="p">prompt · desk, window, warm screen</span></div></article>
+        <article class="scene empty s3"><div class="art"></div><div class="shade"></div><div class="cap"><span class="n">Scene 03</span><span class="t">The reveal</span><span class="p">prompt · product in hand, close</span></div></article>
+        <article class="scene empty s4"><div class="art"></div><div class="shade"></div><div class="cap"><span class="n">Scene 04</span><span class="t">Lockup</span><span class="p">prompt · wordmark, single line</span></div></article>
+      </div>
+      <div class="gate" id="gate">
+        <div class="gate-copy"><b>Approval gate</b><span id="gateText">4 scenes ready · approve before edit and render.</span></div>
+        <div class="gate-actions">
+          <button class="approve" id="approve" type="button">Approve sheet</button>
+          <button class="change" id="change" type="button">Request change</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel wall" aria-label="Run telemetry">
+      <div class="panel-head"><span>Run wall / <b>live</b></span><span id="runState">IDLE</span></div>
+      <div class="metric"><span>Spend / $2.50 cap</span><b id="spend">$0.00</b></div>
+      <div class="budget" aria-hidden="true"><i id="budgetBar"></i></div>
+      <div class="metric"><span>Scenes ready</span><b id="approvedCount">0<small>/ 4</small></b></div>
+      <div class="metric"><span>Revision</span><b id="revision">0</b></div>
+      <div class="metric"><span>Render target</span><b>24<small>fps · 1080p</small></b></div>
+      <div class="decision">
+        <div class="lab">Decision state</div>
+        <div class="big" id="decisionBig">Nothing running</div>
+        <p id="decisionSub">Start the run to watch the production board fill itself in.</p>
+      </div>
+    </aside>
+  </main>
+
+  <section class="log" aria-label="Live production log">
+    <div class="log-head"><span>Live log</span><b id="logBadge">idle</b></div>
+    <div id="logLines">
+      <div class="log-line"><time>00:00.0</time><span>Waiting for a run…</span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const steps = [...document.querySelectorAll('.step')];
+  const scenes = [...document.querySelectorAll('.scene')];
+  const gate = $('#gate'), gateText = $('#gateText');
+  const runBtn = $('#runBtn'), approveBtn = $('#approve'), changeBtn = $('#change');
+  const spendEl = $('#spend'), approvedEl = $('#approvedCount'), revisionEl = $('#revision');
+  const runState = $('#runState'), sceneState = $('#sceneState'), decisionBig = $('#decisionBig'), decisionSub = $('#decisionSub');
+  const logLines = $('#logLines'), logBadge = $('#logBadge'), budgetBar = $('#budgetBar');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let running = false, atGate = false, done = false, revision = 0, spend = 0, approved = 0, log = [];
+  let timers = [];
+  const costs = { research: .03, script: .09, assets: .74, edit: .34, render: .64 };
+  const wait = ms => new Promise(r => setTimeout(r, reduced.matches ? Math.min(ms, 80) : ms));
+
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function addLog(text) {
+    const now = performance.now();
+    const sec = Math.floor((now % 60000) / 1000);
+    const stamp = `0:${String(sec).padStart(2, '0')}.${String(Math.floor(now % 1000)).padStart(3, '0')}`;
+    log.push({ stamp, text });
+    if (log.length > 4) log.shift();
+    logLines.innerHTML = log.map(l => `<div class="log-line"><time>${l.stamp}</time><span>${l.text}</span></div>`).join('');
+    logBadge.textContent = 'live';
+  }
+  function setStep(key, state) {
+    const el = steps.find(s => s.dataset.stage === key);
+    if (!el) return;
+    el.classList.remove('active', 'done', 'waiting');
+    if (state) el.classList.add(state);
+  }
+  function setState(text) { runState.textContent = text; }
+  function setSpend(v) {
+    spend = v;
+    spendEl.textContent = `$${spend.toFixed(2)}`;
+    budgetBar.style.width = `${Math.min(100, spend / 2.5 * 100)}%`;
+  }
+  function showGate(show, text) {
+    gate.classList.toggle('show', show);
+    atGate = show;
+    if (text) gateText.textContent = text;
+  }
+
+  async function stage(key, label, after) {
+    setStep(key, 'active');
+    setState(label.toUpperCase());
+    decisionBig.textContent = label;
+    decisionSub.textContent = 'Working…';
+    addLog(label.toLowerCase());
+    await wait(620);
+    setSpend(spend + (costs[key] || 0));
+    setStep(key, 'done');
+    if (after) await after();
+  }
+
+  async function fillScenes() {
+    for (let i = 0; i < scenes.length; i++) {
+      scenes[i].classList.remove('empty');
+      scenes[i].classList.toggle('revised', revision > 0 && i === 2);
+      approved = Math.min(4, i + 1);
+      approvedEl.innerHTML = `${approved}<small>/ 4</small>`;
+      sceneState.textContent = `${approved} of 4 ready`;
+      await wait(110);
+    }
+    addLog(`assets: 4 scenes ready → gate`);
+  }
+
+  async function startRun() {
+    clearTimers(); log = []; logLines.innerHTML = '';
+    running = true; done = false; atGate = false; approved = 0;
+    revision = 0; revisionEl.textContent = '0';
+    approvedEl.innerHTML = '0<small>/ 4</small>';
+    sceneState.textContent = '0 of 4 ready';
+    setSpend(0);
+    showGate(false);
+    steps.forEach(s => s.classList.remove('active', 'done', 'waiting'));
+    scenes.forEach(s => { s.classList.add('empty'); s.classList.remove('revised'); });
+    runBtn.textContent = 'Running…'; runBtn.disabled = true;
+    setState('RUNNING');
+    decisionBig.textContent = 'Running';
+    decisionSub.textContent = 'Stages light up as the run advances.';
+    addLog('run started');
+
+    await stage('research', 'Research');
+    if (revision === 0) { await stage('script', 'Script'); }
+    await stage('assets', 'Assets', fillScenes);
+    await new Promise(r => setTimeout(r, 280));
+    running = false;
+    showGate(true, revision > 0 ? 'Revised scene sheet ready · approve to continue.' : '4 scenes ready · approve before edit and render.');
+    setState('GATE');
+    setStep('assets', 'waiting');
+    runBtn.textContent = 'Paused at gate';
+    decisionBig.textContent = 'Waiting for approval';
+    decisionSub.textContent = 'The run is paused at the scene sheet. Spend and prompts are visible before edit.';
+    addLog('gate: waiting for human approval');
+  }
+
+  async function continueRun() {
+    showGate(false);
+    atGate = false;
+    running = true;
+    runBtn.disabled = true;
+    runBtn.textContent = 'Running…';
+    setState('RUNNING');
+    setStep('assets', 'done');
+    setStep('edit', 'active');
+    decisionBig.textContent = 'Editing';
+    decisionSub.textContent = 'Cutting on the beat and adding the sound layer.';
+    addLog('approved by human → edit');
+    await wait(560);
+    setSpend(spend + costs.edit);
+    setStep('edit', 'done');
+    setStep('render', 'active');
+    setState('RENDERING');
+    decisionBig.textContent = 'Rendering';
+    decisionSub.textContent = 'Frames are deterministic; the same inputs produce the same output.';
+    addLog('render: 24fps · 1080p');
+    await wait(720);
+    setSpend(spend + costs.render);
+    setStep('render', 'done');
+    running = false; done = true;
+    setState('DONE');
+    runBtn.disabled = false; runBtn.textContent = 'Replay run';
+    decisionBig.textContent = 'Render complete';
+    decisionSub.textContent = 'The run finished with proof, spend and an approval trail attached.';
+    addLog('render complete · 1.48s');
+    logBadge.textContent = 'done';
+  }
+
+  async function requestChange() {
+    if (!atGate) return;
+    showGate(false);
+    atGate = false;
+    revision++;
+    revisionEl.textContent = String(revision);
+    approvedEl.innerHTML = '0<small>/ 4</small>';
+    sceneState.textContent = 'regenerating scene 03';
+    setStep('assets', 'active');
+    setState('RUNNING');
+    decisionBig.textContent = 'Regenerating scene 03';
+    decisionSub.textContent = 'One note becomes one targeted re-render, not a restart.';
+    addLog('change requested → regenerate scene 03');
+    await wait(720);
+    approved = 4;
+    approvedEl.innerHTML = '4<small>/ 4</small>';
+    sceneState.textContent = '4 of 4 ready';
+    scenes[2].classList.remove('empty');
+    scenes[2].classList.add('revised');
+    setStep('assets', 'waiting');
+    atGate = true;
+    showGate(true, 'Revised scene sheet ready · approve to continue.');
+    setState('GATE');
+    decisionBig.textContent = 'Waiting for approval';
+    decisionSub.textContent = 'The revised sheet is ready. Approve when it reads right.';
+    addLog('gate: revised sheet waiting');
+  }
+
+  runBtn.addEventListener('click', startRun);
+  approveBtn.addEventListener('click', continueRun);
+  changeBtn.addEventListener('click', requestChange);
+
+  // Preview the board paused at the approval gate on load.
+  setTimeout(() => { if (!running && !done) startRun(); }, 420);
+})();
+</script>
+</body>
+</html>

@@ -421,7 +421,7 @@
 .av-btn:hover { border-color: #4a5468; color: #fff; }
 .av-btn.primary { background: #ff6b351c; border-color: #ff6b3566; color: #ffb08a; }
 .av-btn.ok { background: #3ddc8422; border-color: #3ddc8466; color: #3ddc84; }
-.av-demo-frame { width: 100%; height: min(790px, 74vh); min-height: 420px; border: 0; display: block; background: #080a0e; }
+.av-demo-frame { width: 100%; height: min(900px, 92vh); min-height: 420px; border: 0; display: block; background: #080a0e; }
 .av-demo-bar .av-btn.primary {
   background: #171b24; color: #d7dde8; border: 1px solid #2a3040;
 }
@@ -599,7 +599,7 @@
   .av-grid { grid-template-columns: 1fr; }
   .av-thumb-wrap { max-height: 300px; }
   .av-explain, .av-pairs-grid, .db-addons-grid { grid-template-columns: 1fr; }
-  .av-demo-frame { height: 560px; }
+  .av-demo-frame { height: 640px; }
   .av-stats { gap: 22px; }
   .av-controls { align-items: stretch; }
   .av-search { max-width: none; }
