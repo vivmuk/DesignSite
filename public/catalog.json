@@ -2349,7 +2349,7 @@
         {
           "id": "sparkler-trail",
           "name": "Sparkler Trail",
-          "category": "play",
+          "category": "pointer",
           "tagline": "A trail of sparks that burns out behind the pointer.",
           "url": "https://designviv.up.railway.app/#/interactive/sparkler-trail",
           "demo": "https://designviv.up.railway.app/interactive/sparkler-trail.html"
@@ -2381,7 +2381,7 @@
         {
           "id": "slot-machine-glyphs",
           "name": "Slot Machine Glyphs",
-          "category": "play",
+          "category": "typefx",
           "tagline": "Three reels of characters that snap into a word.",
           "url": "https://designviv.up.railway.app/#/interactive/slot-machine-glyphs",
           "demo": "https://designviv.up.railway.app/interactive/slot-machine-glyphs.html"
@@ -2389,7 +2389,7 @@
         {
           "id": "aurora-curtain",
           "name": "Aurora Curtain",
-          "category": "play",
+          "category": "generative",
           "tagline": "A curtain of light that follows the pointer.",
           "url": "https://designviv.up.railway.app/#/interactive/aurora-curtain",
           "demo": "https://designviv.up.railway.app/interactive/aurora-curtain.html"

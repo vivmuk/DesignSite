@@ -904,6 +904,11 @@
   gap: 18px;
   grid-auto-flow: dense;
 }
+@media (min-width: 1181px) {
+  .av-index.is-interactive.is-agentic .av-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
 .av-index.is-interactive .av-card {
   position: relative;
   background: linear-gradient(180deg, #0f121a 0%, #0b0d13 100%);

@@ -962,8 +962,8 @@ export function AddonsTab({ group = 'visual' }: { group?: AddonGroup }) {
               className="av-thumb-gif"
               src={thumb}
               alt={`${a.name} animated preview`}
-              loading={displayN <= 8 ? 'eager' : 'lazy'}
-              decoding="async"
+              loading={a.category === 'agentic' || displayN <= 8 ? 'eager' : 'lazy'}
+              decoding={a.category === 'agentic' || displayN <= 8 ? 'sync' : 'async'}
             />
           ) : visible.has(a.id) ? (
             <ScaledPreview src={a.demo} title={a.name} />
@@ -1011,7 +1011,7 @@ export function AddonsTab({ group = 'visual' }: { group?: AddonGroup }) {
 
   let cardNo = 0;
   return (
-    <div className={`av-index${isInteractive ? ' is-interactive' : ''}`}>
+    <div className={`av-index${isInteractive ? ' is-interactive' : ''}${route.cat === 'agentic' ? ' is-agentic' : ''}`}>
       <header className={`av-hero${isInteractive ? ' av-hero-interactive' : ''}`}>
         <div className="av-hero-copy">
           <p className="av-kicker">{cfg.kicker}</p>
